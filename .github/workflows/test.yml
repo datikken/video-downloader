@@ -46,3 +46,37 @@ jobs:
 
       - name: Test
         run: su tester -c 'LANG=en_US.UTF-8 dbus-run-session -- bin/test'
+
+      - name: Build Arch package
+        run: su tester -c 'bin/build --package'
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video-downloader-arch
+          path: build/package-arch/packages/*.pkg.tar.zst
+
+  windows:
+    name: Build and package on Windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: 6.8.3
+          host: windows
+          target: desktop
+          arch: win64_msvc2022_64
+          modules: qtsvg
+
+      - name: Install NSIS
+        run: choco install nsis --yes --no-progress
+
+      - name: Build, test, and create installer
+        shell: pwsh
+        run: .\bin\build.ps1 -Package
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video-downloader-windows
+          path: build/packages/*.exe

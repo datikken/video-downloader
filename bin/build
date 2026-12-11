@@ -2,5 +2,22 @@
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
+package=0
+
+if (( $# > 1 )); then
+  printf 'Usage: %s [--package]\n' "$0" >&2
+  exit 2
+fi
+
+case "${1:-}" in
+  "") ;;
+  --package) package=1 ;;
+  *) printf 'Usage: %s [--package]\n' "$0" >&2; exit 2 ;;
+esac
+
 cmake -S "$root" -B "$root/build" -DCMAKE_BUILD_TYPE=Release >/dev/null
 cmake --build "$root/build" -j"$(nproc)"
+
+if (( package )); then
+  "$root/bin/package-arch"
+fi

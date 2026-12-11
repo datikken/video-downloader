@@ -23,7 +23,14 @@ Backend::Backend(const QString &downloadsDirectory, const QString &ytDlpExecutab
         m_downloadsDirectory = QDir::homePath() + "/Downloads";
 
     if (ytDlpExecutable.isEmpty()) {
-        m_ytDlpExecutable = QStandardPaths::findExecutable("yt-dlp");
+#ifdef Q_OS_WIN
+        const QString bundledYtDlp = QDir(QCoreApplication::applicationDirPath()).filePath("yt-dlp.exe");
+#else
+        const QString bundledYtDlp = QDir(QCoreApplication::applicationDirPath()).filePath("yt-dlp");
+#endif
+        m_ytDlpExecutable = QFileInfo(bundledYtDlp).isExecutable()
+                               ? bundledYtDlp
+                               : QStandardPaths::findExecutable("yt-dlp");
     } else if (QFileInfo(ytDlpExecutable).isExecutable()) {
         m_ytDlpExecutable = ytDlpExecutable;
     } else {
@@ -241,19 +248,26 @@ void Backend::startDownload(const QString &id) {
         });
     }
 
-    process->start(m_ytDlpExecutable,
-                   {"--quiet",
-                    "--no-warnings",
-                    "--no-colors",
-                    "--progress",
-                    "--newline",
-                    "--progress-template",
-                    "download:VDD_PROGRESS:%(progress._percent_str)s",
-                    "--paths",
-                    "temp:" + it->tempDirectory,
-                    "--output",
-                    it->outputTemplate,
-                    it->url});
+    QStringList arguments{
+        "--quiet",
+        "--no-warnings",
+        "--no-colors",
+        "--progress",
+        "--newline",
+        "--progress-template",
+        "download:VDD_PROGRESS:%(progress._percent_str)s",
+    };
+    const QString bundledFfmpeg = QDir(QCoreApplication::applicationDirPath()).filePath(
+#ifdef Q_OS_WIN
+        "ffmpeg.exe"
+#else
+        "ffmpeg"
+#endif
+    );
+    if (QFileInfo(bundledFfmpeg).isExecutable())
+        arguments << "--ffmpeg-location" << bundledFfmpeg;
+    arguments << "--paths" << "temp:" + it->tempDirectory << "--output" << it->outputTemplate << it->url;
+    process->start(m_ytDlpExecutable, arguments);
     publishJobs();
 }
 

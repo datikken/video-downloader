@@ -179,6 +179,9 @@ private slots:
     void initTestCase() { QQuickStyle::setStyle("Material"); }
 
     void downloaderQueuesAndReportsProgress() {
+#ifdef Q_OS_WIN
+        QSKIP("This test uses a POSIX fake yt-dlp executable.");
+#endif
         QTemporaryDir dir;
         QByteArray scriptBody =
             "case \" $* \" in\n"
@@ -217,6 +220,9 @@ private slots:
     }
 
     void downloaderCapsConcurrencyAtThree() {
+#ifdef Q_OS_WIN
+        QSKIP("This test uses a POSIX fake yt-dlp executable.");
+#endif
         QTemporaryDir dir;
         const QString command = fakeYtDlp(
             dir.path(),
@@ -237,6 +243,9 @@ private slots:
     }
 
     void cancellingRemovesTemporaryFiles() {
+#ifdef Q_OS_WIN
+        QSKIP("This test uses a POSIX fake yt-dlp executable.");
+#endif
         QTemporaryDir dir;
         const QString command = fakeYtDlp(
             dir.path(),
@@ -275,6 +284,9 @@ private slots:
     }
 
     void downloadsButtonOpensFolioWithTheDownloadsPath() {
+#ifdef Q_OS_WIN
+        QSKIP("This test uses a POSIX fake file-manager executable.");
+#endif
         QTemporaryDir dir, tools;
         const QString openedPath = dir.filePath("opened-path");
         const QString folio = tools.filePath("folio");
@@ -324,6 +336,9 @@ private slots:
     }
 
     void themeAsksHyprlandAgainOnlyWhenItReloads() {
+#ifdef Q_OS_WIN
+        QSKIP("This test uses a POSIX fake hyprctl executable.");
+#endif
         // The fake Hyprland lives outside the theme directory, whose changes
         // the Theme also follows.
         QTemporaryDir dir, hypr;
@@ -353,6 +368,9 @@ private slots:
     }
 
     void themeReachesHyprlandOnceItListens() {
+#ifdef Q_OS_WIN
+        QSKIP("This test uses a POSIX fake hyprctl executable.");
+#endif
         QTemporaryDir dir, hypr;
         const QString command = fakeHyprctl(hypr.path());
         QVERIFY(write(hypr.filePath("response.json"), "{\"int\":4}"));
@@ -483,6 +501,9 @@ private slots:
     }
 
     void windowLoadsAndAnswersTheKeyboard() {
+#ifdef Q_OS_WIN
+        QSKIP("This test uses a POSIX fake yt-dlp executable.");
+#endif
         // A temp language and theme, so the test never depends on the desktop's.
         QTemporaryDir dir;
         const QString command = fakeYtDlp(

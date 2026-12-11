@@ -1,0 +1,43 @@
+#!/bin/bash
+set -euo pipefail
+
+root="$(cd "$(dirname "$0")/.." && pwd)"
+package_dir="$root/build/package-arch"
+output_dir="$package_dir/packages"
+version="$(sed -n 's/^project(video-downloader VERSION \([^ ]*\).*/\1/p' "$root/CMakeLists.txt")"
+
+if [[ -z "$version" ]]; then
+  printf 'Could not read the app version from CMakeLists.txt.\n' >&2
+  exit 1
+fi
+
+if ! command -v makepkg >/dev/null 2>&1; then
+  printf 'makepkg is required to build the Arch package.\n' >&2
+  exit 1
+fi
+
+mkdir -p "$package_dir" "$output_dir"
+cat > "$package_dir/PKGBUILD" <<EOF
+pkgname=video-downloader
+pkgver=$version
+pkgrel=1
+pkgdesc='Download videos with yt-dlp'
+arch=('x86_64')
+url='https://github.com/datikken/video-downloader'
+license=('MIT')
+depends=('ffmpeg' 'qt6-base' 'qt6-declarative' 'qt6-svg' 'yt-dlp')
+options=('!debug')
+source=()
+sha256sums=()
+
+package() {
+  DESTDIR="\$pkgdir" cmake --install "$root/build" --prefix /usr
+}
+EOF
+
+(
+  cd "$package_dir"
+  PKGDEST="$output_dir" makepkg --noconfirm --force
+)
+
+printf 'Arch package created in %s\n' "$output_dir"

@@ -1,10 +1,10 @@
-## Native Omarchy/Linux edition
+## Native Qt edition
 
-The native Qt 6 edition keeps the downloader's existing features while adding an Omarchy-aware interface, desktop launcher entry, and system tray integration.
+The native Qt 6 edition keeps the downloader's existing features with an Omarchy-aware Linux interface, desktop launcher entry, and system tray integration.
 
 ![Native Video Downloader window](native_app_screen.png)
 
-### Build and install
+### Build and install on Linux
 
 Install the system dependencies (Arch/Omarchy):
 
@@ -23,6 +23,23 @@ cmake --install build --prefix "$HOME/.local"
 The app appears in the application launcher as **Video Downloader**. It uses the system `yt-dlp` command and saves videos to the standard Downloads folder. Closing the window hides it in the tray; use the tray icon to reopen it, open the Downloads folder, or quit. If no tray host is available, the app stays open and explains why it cannot hide.
 
 Enter one video URL at a time; submit another while downloads are running to add it to the queue. Up to three videos download concurrently, with progress and per-download cancellation. Random filenames, shorter titles, and a separate folder per video are available. Shortcuts: **Return** to download the current URL, **F1** for help, and **Ctrl+Q** to quit.
+
+To build an installable Arch package:
+
+```sh
+./bin/build --package
+sudo pacman -U build/package-arch/packages/video-downloader-*.pkg.tar.zst
+```
+
+### Build a Windows installer
+
+Install Qt 6 with the MSVC desktop kit, CMake, Visual Studio C++ build tools, and NSIS. From PowerShell:
+
+```powershell
+.\bin\build.ps1 -Package
+```
+
+This builds and tests the app, then creates a setup `.exe` under `build\packages`. The installer includes the Qt runtime, yt-dlp, and FFmpeg; the build downloads the latest yt-dlp release and FFmpeg Windows build.
 
 The original Python/Tkinter script remains available below as `vk_video_download.py`.
 
