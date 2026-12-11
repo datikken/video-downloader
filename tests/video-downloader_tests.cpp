@@ -494,17 +494,23 @@ private slots:
 
         QQuickItem *urlInput = item(window->contentItem(), "urlInput");
         QVERIFY(urlInput);
+        QQuickItem *urlPlaceholder = item(window->contentItem(), "urlPlaceholder");
+        QVERIFY(urlPlaceholder);
         QVERIFY(item(window->contentItem(), "downloadButton"));
         QVERIFY(item(window->contentItem(), "jobList"));
         QObject *tray = window->findChild<QObject *>("systemTrayIcon");
         QVERIFY(tray);
 
-        urlInput->setProperty("text", "https://example.test/video");
+        QVERIFY(urlPlaceholder->isVisible());
         urlInput->forceActiveFocus();
+        QVERIFY(urlPlaceholder->isVisible());
+        urlInput->setProperty("text", "https://example.test/video");
+        QVERIFY(!urlPlaceholder->isVisible());
         QTest::keyClick(window, Qt::Key_Return);
         QTRY_VERIFY_WITH_TIMEOUT(backend.jobs().first().toMap().value("state").toString() == "completed", 5000);
         QCOMPARE(item(window->contentItem(), "jobList")->property("count").toInt(), 1);
         QCOMPARE(urlInput->property("text").toString(), QString());
+        QVERIFY(urlPlaceholder->isVisible());
 
         auto *help = window->findChild<QObject *>("help");
         QTest::keyClick(window, Qt::Key_F1);

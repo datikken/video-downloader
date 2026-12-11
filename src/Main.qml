@@ -112,13 +112,27 @@ ApplicationWindow {
                 objectName: "urlInput"
                 Layout.fillWidth: true
                 Layout.preferredHeight: 56
-                placeholderText: qsTr("https://www.youtube.com/watch?v=...")
-                placeholderTextColor: theme.foreground
+                placeholderText: ""
                 selectByMouse: true
                 padding: 12
                 color: theme.foreground
                 Material.roundedScale: theme.radius
                 onAccepted: win.queueCurrentDownload()
+                Text {
+                    objectName: "urlPlaceholder"
+                    anchors.left: parent.left
+                    anchors.leftMargin: urlInput.leftPadding
+                    anchors.right: parent.right
+                    anchors.rightMargin: urlInput.rightPadding
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: qsTr("https://www.youtube.com/watch?v=...")
+                    font: urlInput.font
+                    color: theme.foreground
+                    opacity: 0.65
+                    elide: Text.ElideRight
+                    visible: urlInput.text.length === 0
+                    enabled: false
+                }
                 background: Rectangle {
                     color: theme.colors.lighter_background || theme.background
                     radius: theme.radius
