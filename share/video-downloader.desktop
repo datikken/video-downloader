@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Video Downloader
+Comment=Download videos from YouTube, VK, and other supported sites
+Exec=video-downloader
+Icon=video-downloader
+Terminal=false
+Categories=Utility;
+StartupWMClass=video-downloader

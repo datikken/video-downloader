@@ -1,3 +1,33 @@
+## Native Omarchy/Linux edition
+
+The native Qt 6 edition keeps the downloader's existing features while adding an Omarchy-aware interface, desktop launcher entry, and system tray integration.
+
+![Native Video Downloader window](native_app_screen.png)
+
+### Build and install
+
+Install the system dependencies (Arch/Omarchy):
+
+```sh
+sudo pacman -S --needed base-devel cmake qt6-base qt6-declarative qt6-svg yt-dlp ffmpeg
+```
+
+Build, test, and install for the current user:
+
+```sh
+./bin/build
+./bin/test
+cmake --install build --prefix "$HOME/.local"
+```
+
+The app appears in the application launcher as **Video Downloader**. It uses the system `yt-dlp` command and saves videos to the standard Downloads folder. Closing the window hides it in the tray; use the tray icon to reopen it, open the Downloads folder, or quit. If no tray host is available, the app stays open and explains why it cannot hide.
+
+Paste links separated by commas or new lines. Up to three videos download at once, with progress and per-download cancellation. Random filenames, shorter titles, and a separate folder per video are available. Shortcuts: **Ctrl+Return** to download, **F1** for help, and **Ctrl+Q** to quit.
+
+The original Python/Tkinter script remains available below as `vk_video_download.py`.
+
+---
+
 #### Version: 1.7 (старая)
 ### Скрипт на python для скачивания видео с vk.com (и не только) (GIU) 
 #### Version: 2.0
@@ -42,12 +72,12 @@
 ##### UPD: January 01 2025 Version 1.5
 Скрипт вполне успешно скачивает с таких сервисов как: vk.com, rutube.ru, Видео Mail.Ru, youtube.com и etc.  Проверялось пользователями, подробнее [можно почитать в обсуждении](https://github.com/blyamur/VK-Video-Download/issues/2)
 
-#### Что это?
+#### Legacy Python/Tkinter edition: что это?
 
 Скрипт на python 3, с графическим интерфейсом, для скачивания видео с сервиса vk.com 
 
 
-#### Как начать использовать?
+#### Запуск legacy-версии
 
 1. Скачайте архив с последней версией и распакуйте в любое удобное для вас место; 
 
@@ -63,7 +93,7 @@
 
 
 
-#### Возможные проблемы
+#### Возможные проблемы (legacy Python edition)
 
 - Не вставляется ссылка в поле ввода
 > ~У вас скорее всего включена русская раскладка клавиатуры, переключите на английскую.~
@@ -91,7 +121,7 @@
 > необходимо закомментировать строку 158: ```#root.iconbitmap('./theme/icon.ico')```
 
 ---
-#### Для работы вам понадобится только содержимое папки *theme* и файл *vk_video_download.py*
+#### Файлы для legacy Python/Tkinter edition
 
 *  **vk_video_download.py** - скрипт для скачивания видео с vk.com 
 

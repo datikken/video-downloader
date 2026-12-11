@@ -1,1 +1,4 @@
 downloads
+build/
+venv/
+__pycache__/
