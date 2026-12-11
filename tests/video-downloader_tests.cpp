@@ -10,6 +10,7 @@
 #include <QQuickStyle>
 #include <QQuickWindow>
 #include <QRegularExpression>
+#include <QScopeGuard>
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -271,6 +272,27 @@ private slots:
         QVERIFY(!backend.queueDownload("https://example.test/video", false, false, false));
         QVERIFY(backend.jobs().isEmpty());
         QVERIFY(backend.statusMessage().contains("yt-dlp"));
+    }
+
+    void downloadsButtonOpensFolioWithTheDownloadsPath() {
+        QTemporaryDir dir, tools;
+        const QString openedPath = dir.filePath("opened-path");
+        const QString folio = tools.filePath("folio");
+        QVERIFY(write(folio, "#!/bin/sh\nprintf '%s\\n' \"$@\" > '" + openedPath.toUtf8() + "'\n"));
+        QVERIFY(QFile::setPermissions(folio, QFile::ReadOwner | QFile::WriteOwner | QFile::ExeOwner));
+
+        const QByteArray originalPath = qgetenv("PATH");
+        qputenv("PATH", tools.path().toUtf8() + ":" + originalPath);
+        const auto restorePath = qScopeGuard([originalPath] { qputenv("PATH", originalPath); });
+
+        const QString downloads = dir.filePath("downloads with spaces");
+        Backend backend(downloads, dir.filePath("missing-yt-dlp"));
+        backend.openDownloads();
+
+        QTRY_VERIFY_WITH_TIMEOUT(QFile::exists(openedPath), 5000);
+        QFile result(openedPath);
+        QVERIFY(result.open(QIODevice::ReadOnly));
+        QCOMPARE(QString::fromUtf8(result.readAll()).trimmed(), downloads);
     }
 
     void themeFallsBack() {

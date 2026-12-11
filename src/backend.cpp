@@ -122,6 +122,14 @@ void Backend::openDownloads() {
         setStatusMessage(tr("Could not create the downloads folder."));
         return;
     }
+
+    const QString folio = QStandardPaths::findExecutable("folio");
+    if (!folio.isEmpty()) {
+        if (!QProcess::startDetached(folio, {m_downloadsDirectory}))
+            setStatusMessage(tr("Could not open the downloads folder."));
+        return;
+    }
+
     if (!QDesktopServices::openUrl(QUrl::fromLocalFile(m_downloadsDirectory)))
         setStatusMessage(tr("Could not open the downloads folder."));
 }
