@@ -28,7 +28,7 @@ public:
     int activeCount() const { return m_activeIds.size(); }
     bool ytDlpAvailable() const { return !m_ytDlpExecutable.isEmpty(); }
 
-    Q_INVOKABLE void startDownloads(const QString &input, bool randomNames, bool limitLength, bool separateFolders);
+    Q_INVOKABLE bool queueDownload(const QString &url, bool randomName, bool limitLength, bool separateFolder);
     Q_INVOKABLE void cancelDownload(const QString &id);
     Q_INVOKABLE void openDownloads();
     Q_INVOKABLE void reportStatus(const QString &message);
@@ -71,7 +71,6 @@ private:
     void finishJob(const QString &id, const QString &state, const QString &error = {});
     bool cleanupTemporaryFiles(const Job &job) const;
     static QString sanitizeFilename(QString name, int maxLength);
-    static QStringList splitUrls(const QString &input);
 
     QString m_downloadsDirectory;
     QString m_ytDlpExecutable;

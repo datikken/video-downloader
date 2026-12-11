@@ -60,33 +60,32 @@ QVariantList Backend::jobs() const {
     return result;
 }
 
-void Backend::startDownloads(const QString &input, bool randomNames, bool limitLength, bool separateFolders) {
+bool Backend::queueDownload(const QString &input, bool randomName, bool limitLength, bool separateFolder) {
     if (!ytDlpAvailable()) {
         setStatusMessage(tr("yt-dlp was not found. Install yt-dlp and restart the app."));
-        return;
+        return false;
     }
 
-    const QStringList urls = splitUrls(input);
-    if (urls.isEmpty()) {
-        setStatusMessage(tr("Enter at least one video URL."));
-        return;
+    const QString url = input.trimmed();
+    if (url.isEmpty()) {
+        setStatusMessage(tr("Enter one video URL."));
+        return false;
     }
 
-    for (const QString &url : urls) {
-        Job job;
-        job.id = QString::number(m_nextId++);
-        job.url = url;
-        job.title = url;
-        job.randomName = randomNames;
-        job.limitLength = limitLength;
-        job.separateFolder = separateFolders;
-        m_jobOrder.append(job.id);
-        m_jobs.insert(job.id, job);
-    }
+    Job job;
+    job.id = QString::number(m_nextId++);
+    job.url = url;
+    job.title = url;
+    job.randomName = randomName;
+    job.limitLength = limitLength;
+    job.separateFolder = separateFolder;
+    m_jobOrder.append(job.id);
+    m_jobs.insert(job.id, job);
 
-    setStatusMessage(tr("Downloads added to the queue."));
+    setStatusMessage(tr("Video added to the queue."));
     publishJobs();
     pumpQueue();
+    return true;
 }
 
 void Backend::cancelDownload(const QString &id) {
@@ -376,18 +375,4 @@ QString Backend::sanitizeFilename(QString name, int maxLength) {
             name.chop(1);
     }
     return name;
-}
-
-QStringList Backend::splitUrls(const QString &input) {
-    const QStringList parts = input.split(QRegularExpression("[,\\r\\n]+"), Qt::SkipEmptyParts);
-    QStringList urls;
-    QSet<QString> seen;
-    for (const QString &part : parts) {
-        const QString url = part.trimmed();
-        if (!url.isEmpty() && !seen.contains(url)) {
-            seen.insert(url);
-            urls.append(url);
-        }
-    }
-    return urls;
 }

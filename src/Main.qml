@@ -27,10 +27,11 @@ ApplicationWindow {
         requestActivate()
     }
 
-    Shortcut {
-        sequence: "Ctrl+Return"
-        onActivated: backend.startDownloads(urlInput.text, randomName.checked, shortNames.checked, separateFolders.checked)
+    function queueCurrentDownload() {
+        if (backend.queueDownload(urlInput.text, randomName.checked, shortNames.checked, separateFolders.checked))
+            urlInput.clear()
     }
+
     Shortcut { sequence: "F1"; onActivated: help.opened ? help.close() : help.open() }
     Shortcut { sequence: "Ctrl+Q"; onActivated: backend.quit() }
 
@@ -106,24 +107,18 @@ ApplicationWindow {
                 }
             }
 
-            Label {
-                Layout.fillWidth: true
-                text: qsTr("Paste one or more video links. Separate links with commas or new lines.")
-                font.weight: Font.Medium
-            }
-
-            TextArea {
+            TextField {
                 id: urlInput
                 objectName: "urlInput"
                 Layout.fillWidth: true
-                Layout.preferredHeight: 104
+                Layout.preferredHeight: 56
                 placeholderText: qsTr("https://www.youtube.com/watch?v=...")
                 placeholderTextColor: theme.foreground
-                wrapMode: TextEdit.Wrap
                 selectByMouse: true
                 padding: 12
                 color: theme.foreground
                 Material.roundedScale: theme.radius
+                onAccepted: win.queueCurrentDownload()
                 background: Rectangle {
                     color: theme.colors.lighter_background || theme.background
                     radius: theme.radius
@@ -166,10 +161,10 @@ ApplicationWindow {
                 Button {
                     id: downloadButtonControl
                     objectName: "downloadButton"
-                    text: qsTr("Download videos")
+                    text: qsTr("Download video")
                     highlighted: true
                     Material.roundedScale: theme.radius
-                    onClicked: backend.startDownloads(urlInput.text, randomName.checked, shortNames.checked, separateFolders.checked)
+                    onClicked: win.queueCurrentDownload()
                     contentItem: Label {
                         text: downloadButtonControl.text
                         font: downloadButtonControl.font
@@ -340,8 +335,8 @@ ApplicationWindow {
                 font.weight: Font.DemiBold
             }
             RowLayout {
-                Label { Layout.preferredWidth: 110; text: "Ctrl+Return"; color: theme.accent }
-                Label { text: qsTr("Start downloads") }
+                Label { Layout.preferredWidth: 110; text: "Return"; color: theme.accent }
+                Label { text: qsTr("Start this download") }
             }
             RowLayout {
                 Label { Layout.preferredWidth: 110; text: "F1"; color: theme.accent }

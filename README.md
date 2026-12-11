@@ -22,7 +22,7 @@ cmake --install build --prefix "$HOME/.local"
 
 The app appears in the application launcher as **Video Downloader**. It uses the system `yt-dlp` command and saves videos to the standard Downloads folder. Closing the window hides it in the tray; use the tray icon to reopen it, open the Downloads folder, or quit. If no tray host is available, the app stays open and explains why it cannot hide.
 
-Paste links separated by commas or new lines. Up to three videos download at once, with progress and per-download cancellation. Random filenames, shorter titles, and a separate folder per video are available. Shortcuts: **Ctrl+Return** to download, **F1** for help, and **Ctrl+Q** to quit.
+Enter one video URL at a time; submit another while downloads are running to add it to the queue. Up to three videos download concurrently, with progress and per-download cancellation. Random filenames, shorter titles, and a separate folder per video are available. Shortcuts: **Return** to download the current URL, **F1** for help, and **Ctrl+Q** to quit.
 
 The original Python/Tkinter script remains available below as `vk_video_download.py`.
 

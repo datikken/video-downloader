@@ -195,8 +195,8 @@ private slots:
         QVERIFY(!command.isEmpty());
         Backend backend(dir.path() + "/downloads", command);
 
-        backend.startDownloads("https://example.test/a, https://example.test/b\nhttps://example.test/a",
-                               false, true, true);
+        QVERIFY(backend.queueDownload("https://example.test/a", false, true, true));
+        QVERIFY(backend.queueDownload("https://example.test/b", false, true, true));
         QCOMPARE(backend.activeCount(), 2);
         QTRY_COMPARE_WITH_TIMEOUT(backend.activeCount(), 0, 5000);
 
@@ -226,9 +226,8 @@ private slots:
         QVERIFY(!command.isEmpty());
         Backend backend(dir.path() + "/downloads", command);
 
-        backend.startDownloads("https://example.test/1,https://example.test/2,https://example.test/3,"
-                               "https://example.test/4,https://example.test/5",
-                               false, false, false);
+        for (int i = 1; i <= 5; ++i)
+            QVERIFY(backend.queueDownload(QString("https://example.test/%1").arg(i), false, false, false));
         QCOMPARE(backend.activeCount(), 3);
         QTRY_COMPARE_WITH_TIMEOUT(backend.activeCount(), 0, 10000);
         QCOMPARE(backend.jobs().size(), 5);
@@ -254,7 +253,7 @@ private slots:
         const QString downloads = dir.path() + "/downloads";
         Backend backend(downloads, command);
 
-        backend.startDownloads("https://example.test/cancel", false, false, false);
+        QVERIFY(backend.queueDownload("https://example.test/cancel", false, false, false));
         QTRY_VERIFY_WITH_TIMEOUT(backend.jobs().first().toMap().value("state").toString() == "downloading", 5000);
         const QStringList temporaryDirs = QDir(downloads).entryList({".video-downloader-*"}, QDir::Dirs | QDir::Hidden);
         QCOMPARE(temporaryDirs.size(), 1);
@@ -269,7 +268,7 @@ private slots:
         QTemporaryDir dir;
         Backend backend(dir.path(), dir.path() + "/missing-yt-dlp");
         QVERIFY(!backend.ytDlpAvailable());
-        backend.startDownloads("https://example.test/video", false, false, false);
+        QVERIFY(!backend.queueDownload("https://example.test/video", false, false, false));
         QVERIFY(backend.jobs().isEmpty());
         QVERIFY(backend.statusMessage().contains("yt-dlp"));
     }
@@ -502,9 +501,10 @@ private slots:
 
         urlInput->setProperty("text", "https://example.test/video");
         urlInput->forceActiveFocus();
-        QTest::keyClick(window, Qt::Key_Return, Qt::ControlModifier);
+        QTest::keyClick(window, Qt::Key_Return);
         QTRY_VERIFY_WITH_TIMEOUT(backend.jobs().first().toMap().value("state").toString() == "completed", 5000);
         QCOMPARE(item(window->contentItem(), "jobList")->property("count").toInt(), 1);
+        QCOMPARE(urlInput->property("text").toString(), QString());
 
         auto *help = window->findChild<QObject *>("help");
         QTest::keyClick(window, Qt::Key_F1);
